@@ -21,5 +21,4 @@ package com.bobek.tuner
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 
-@HiltAndroidApp
-class TunerApplication : Application()
+@HiltAndroidApp class TunerApplication : Application()

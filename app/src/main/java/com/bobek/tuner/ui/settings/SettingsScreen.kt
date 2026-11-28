@@ -77,7 +77,7 @@ fun SettingsScreen(
     tunerViewModel: ITunerViewModel = ComposeTunerViewModel(),
     onBackClick: () -> Unit = {},
     onLicenseClick: () -> Unit = {},
-    onThirdPartyLicensesClick: () -> Unit = {}
+    onThirdPartyLicensesClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val nightMode by viewModel.getNightModeFlow().collectAsState()
@@ -95,50 +95,47 @@ fun SettingsScreen(
             LargeFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = { NavigateBackButton(onClick = onBackClick) },
-                scrollBehavior = scrollBehavior
+                scrollBehavior = scrollBehavior,
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
         ) {
             SettingsSection(
                 title = stringResource(R.string.tuner),
-                iconResourceId = R.drawable.ic_tuner
+                iconResourceId = R.drawable.ic_tuner,
             ) {
                 ClickableSettingItem(
                     title = stringResource(R.string.reference_pitch),
                     summary = stringResource(R.string.reference_pitch_value, referencePitch),
-                    onClick = { showReferencePitchDialog = true }
+                    onClick = { showReferencePitchDialog = true },
                 )
 
                 SwitchSettingItem(
                     title = stringResource(R.string.solfege_notation),
                     summary = stringResource(R.string.solfege_notation_summary),
                     checked = solfegeNotation,
-                    onCheckedChange = tunerViewModel::setSolfegeNotation
+                    onCheckedChange = tunerViewModel::setSolfegeNotation,
                 )
             }
 
             HorizontalDivider()
             SettingsSection(
                 title = stringResource(R.string.display),
-                iconResourceId = R.drawable.ic_display_settings
+                iconResourceId = R.drawable.ic_display_settings,
             ) {
                 ClickableSettingItem(
                     title = stringResource(R.string.night_mode),
                     summary = stringResource(nightMode.labelResourceId),
-                    onClick = { showNightModeDialog = true }
+                    onClick = { showNightModeDialog = true },
                 )
             }
 
             HorizontalDivider()
             SettingsSection(
                 title = stringResource(R.string.about),
-                iconResourceId = R.drawable.ic_help
+                iconResourceId = R.drawable.ic_help,
             ) {
                 ClickableSettingItem(
                     title = stringResource(R.string.author),
@@ -146,19 +143,19 @@ fun SettingsScreen(
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, "mailto:philipp.bobek@mailbox.org".toUri())
                         context.startActivitySafely(intent)
-                    }
+                    },
                 )
 
                 ClickableSettingItem(
                     title = stringResource(R.string.license),
                     summary = stringResource(R.string.license_name),
-                    onClick = onLicenseClick
+                    onClick = onLicenseClick,
                 )
 
                 ClickableSettingItem(
                     title = stringResource(R.string.third_party_licenses),
                     summary = stringResource(R.string.third_party_licenses_summary),
-                    onClick = onThirdPartyLicensesClick
+                    onClick = onThirdPartyLicensesClick,
                 )
 
                 ClickableSettingItem(
@@ -167,11 +164,11 @@ fun SettingsScreen(
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, "https://github.com/Kr0oked/Tuner".toUri())
                         context.startActivitySafely(intent)
-                    }
+                    },
                 )
 
                 ListItem(
-                    supportingContent = { Text(BuildConfig.VERSION_NAME) }
+                    supportingContent = { Text(BuildConfig.VERSION_NAME) },
                 ) {
                     Text(stringResource(R.string.version))
                 }
@@ -184,7 +181,7 @@ fun SettingsScreen(
             viewModel = viewModel,
             onDismiss = {
                 showNightModeDialog = false
-            }
+            },
         )
     }
 
@@ -193,7 +190,7 @@ fun SettingsScreen(
             viewModel = tunerViewModel,
             onDismiss = {
                 showReferencePitchDialog = false
-            }
+            },
         )
     }
 }
@@ -202,11 +199,11 @@ fun SettingsScreen(
 private fun SettingsSection(
     title: String,
     iconResourceId: Int,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     Row(
         modifier = Modifier.padding(start = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painter = painterResource(iconResourceId), contentDescription = null)
         ListItem {
@@ -227,7 +224,7 @@ private fun SwitchSettingItem(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    summary: String? = null
+    summary: String? = null,
 ) {
     ListItem(
         supportingContent = summary?.let { { Text(it) } },
@@ -235,24 +232,26 @@ private fun SwitchSettingItem(
             Switch(
                 checked = checked,
                 onCheckedChange = null,
-                thumbContent = if (checked) {
-                    {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_check),
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize)
-                        )
-                    }
-                } else {
-                    null
-                }
+                thumbContent =
+                    if (checked) {
+                        {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_check),
+                                contentDescription = null,
+                                modifier = Modifier.size(SwitchDefaults.IconSize),
+                            )
+                        }
+                    } else {
+                        null
+                    },
             )
         },
-        modifier = Modifier.toggleable(
-            value = checked,
-            role = Role.Switch,
-            onValueChange = onCheckedChange
-        )
+        modifier =
+            Modifier.toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            ),
     ) {
         Text(title)
     }
@@ -262,11 +261,11 @@ private fun SwitchSettingItem(
 private fun ClickableSettingItem(
     title: String,
     summary: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     ListItem(
         supportingContent = { Text(summary) },
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier.clickable(onClick = onClick),
     ) {
         Text(title)
     }
@@ -284,7 +283,7 @@ private fun NightModeDialog(
         SingleChoiceDialogState(
             title = stringResource(R.string.night_mode),
             entries = AppNightMode.entries,
-            currentValue = nightMode.preferenceValue
+            currentValue = nightMode.preferenceValue,
         ),
         onValueSelected = { newValue ->
             viewModel.setNightMode(newValue)
@@ -292,7 +291,7 @@ private fun NightModeDialog(
         },
         onDismiss = {
             onDismiss()
-        }
+        },
     )
 }
 

@@ -21,6 +21,8 @@ package com.bobek.tuner.ui
 import com.bobek.tuner.data.AppNightMode
 import com.bobek.tuner.domain.DEFAULT_REFERENCE_PITCH
 import com.bobek.tuner.settings.SettingsRepository
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -36,8 +38,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 private val DEBOUNCE = 1.seconds
 
@@ -58,15 +58,16 @@ class AppViewModelTest {
     }
 
     private fun createViewModel(
-        settingsRepository: SettingsRepository = FakeSettingsRepository()
+        settingsRepository: SettingsRepository = FakeSettingsRepository(),
     ): AppViewModel = AppViewModel(settingsRepository)
 
     @Test
-    fun initialStateLoadsFromSettings() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository(nightMode = AppNightMode.YES)
-        val viewModel = createViewModel(settings)
-        assertEquals(AppNightMode.YES, viewModel.getNightModeFlow().value)
-    }
+    fun initialStateLoadsFromSettings() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository(nightMode = AppNightMode.YES)
+            val viewModel = createViewModel(settings)
+            assertEquals(AppNightMode.YES, viewModel.getNightModeFlow().value)
+        }
 
     @Test
     fun setNightModeUpdatesFlow() {
@@ -76,29 +77,31 @@ class AppViewModelTest {
     }
 
     @Test
-    fun nightModePersistedToSettingsAfterDebounce() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository()
-        val viewModel = createViewModel(settings)
+    fun nightModePersistedToSettingsAfterDebounce() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository()
+            val viewModel = createViewModel(settings)
 
-        viewModel.setNightMode(AppNightMode.YES)
-        advanceTimeBy(DEBOUNCE + 1.milliseconds)
+            viewModel.setNightMode(AppNightMode.YES)
+            advanceTimeBy(DEBOUNCE + 1.milliseconds)
 
-        assertEquals(AppNightMode.YES, settings.writtenNightMode)
-    }
+            assertEquals(AppNightMode.YES, settings.writtenNightMode)
+        }
 
     @Test
-    fun initialValueNotPersistedToSettings() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository()
-        createViewModel(settings)
+    fun initialValueNotPersistedToSettings() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository()
+            createViewModel(settings)
 
-        advanceTimeBy(DEBOUNCE + 1.milliseconds)
+            advanceTimeBy(DEBOUNCE + 1.milliseconds)
 
-        assertFalse(settings.nightModeWritten)
-    }
+            assertFalse(settings.nightModeWritten)
+        }
 }
 
 private class FakeSettingsRepository(
-    nightMode: AppNightMode = AppNightMode.FOLLOW_SYSTEM
+    nightMode: AppNightMode = AppNightMode.FOLLOW_SYSTEM,
 ) : SettingsRepository {
 
     private val nightModeFlow = MutableStateFlow(nightMode)
@@ -107,21 +110,25 @@ private class FakeSettingsRepository(
 
     var nightModeWritten = false
         private set
+
     var writtenNightMode: AppNightMode? = null
         private set
 
     override fun getNightMode(): Flow<AppNightMode> = nightModeFlow
+
     override suspend fun setNightMode(nightMode: AppNightMode) {
         nightModeWritten = true
         writtenNightMode = nightMode
     }
 
     override fun getReferencePitch(): Flow<Int> = referencePitchFlow
+
     override suspend fun setReferencePitch(referencePitch: Int) {
         referencePitchFlow.value = referencePitch
     }
 
     override fun getSolfegeNotation(): Flow<Boolean> = solfegeNotationFlow
+
     override suspend fun setSolfegeNotation(solfegeNotation: Boolean) {
         solfegeNotationFlow.value = solfegeNotation
     }

@@ -31,6 +31,9 @@ import com.bobek.tuner.domain.PitchDetector
 import com.bobek.tuner.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import kotlin.math.log10
+import kotlin.math.sqrt
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -42,9 +45,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.log10
-import kotlin.math.sqrt
-import kotlin.time.Duration.Companion.seconds
 
 sealed class TunerState {
     object Idle : TunerState()
@@ -56,13 +56,16 @@ sealed class TunerState {
 interface ITunerViewModel {
 
     fun getTunerStateFlow(): StateFlow<TunerState>
+
     fun getReferencePitchFlow(): StateFlow<Int>
+
     fun setReferencePitch(referencePitch: Int)
+
     fun getSolfegeNotationFlow(): StateFlow<Boolean>
+
     fun setSolfegeNotation(solfegeNotation: Boolean)
 
-    @RequiresPermission(RECORD_AUDIO)
-    fun startListening()
+    @RequiresPermission(RECORD_AUDIO) fun startListening()
 
     fun stopListening()
 }
@@ -81,8 +84,10 @@ private val SETTINGS_DEBOUNCE = 1.seconds
 
 @HiltViewModel
 @OptIn(FlowPreview::class)
-class TunerViewModel @Inject constructor(
-    private val settingsRepository: SettingsRepository
+class TunerViewModel
+@Inject
+constructor(
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel(), ITunerViewModel {
 
     private val tunerStateFlow = MutableStateFlow<TunerState>(TunerState.Idle)
@@ -94,12 +99,12 @@ class TunerViewModel @Inject constructor(
     init {
         viewModelScope.launch { initFromSettings() }
         viewModelScope.launch {
-            referencePitchFlow.drop(1).debounce(SETTINGS_DEBOUNCE)
-                .collect { settingsRepository.setReferencePitch(it) }
+            referencePitchFlow.drop(1).debounce(SETTINGS_DEBOUNCE).collect { settingsRepository.setReferencePitch(it) }
         }
         viewModelScope.launch {
-            solfegeNotationFlow.drop(1).debounce(SETTINGS_DEBOUNCE)
-                .collect { settingsRepository.setSolfegeNotation(it) }
+            solfegeNotationFlow.drop(1).debounce(SETTINGS_DEBOUNCE).collect {
+                settingsRepository.setSolfegeNotation(it)
+            }
         }
     }
 
@@ -109,6 +114,7 @@ class TunerViewModel @Inject constructor(
     }
 
     override fun getTunerStateFlow() = tunerStateFlow
+
     override fun getReferencePitchFlow(): StateFlow<Int> = referencePitchFlow
 
     override fun setReferencePitch(referencePitch: Int) {
@@ -130,10 +136,12 @@ class TunerViewModel @Inject constructor(
 
     @RequiresPermission(RECORD_AUDIO)
     private suspend fun recordSession() {
-        val record = createAudioRecord() ?: run {
-            tunerStateFlow.value = TunerState.Idle
-            return
-        }
+        val record =
+            createAudioRecord()
+                ?: run {
+                    tunerStateFlow.value = TunerState.Idle
+                    return
+                }
 
         record.startRecording()
 
@@ -148,16 +156,19 @@ class TunerViewModel @Inject constructor(
                 if (read > 0) {
                     val rms = rootMeanSquare(buffer)
                     val level = inputLevel(rms)
-                    tunerStateFlow.value = if (onsetDetector.isOnset(rms)) {
-                        // Skip pitch detection on the attack transient but keep the level live.
-                        val previousNote = (tunerStateFlow.value as? TunerState.Listening)?.note
-                        TunerState.Listening(previousNote, level)
-                    } else {
-                        val frequency = PitchDetector.detect(buffer, SAMPLE_RATE)
-                        val note = smoothing.process(frequency)
-                            ?.let { DetectedNote.fromFrequency(it, referencePitchFlow.value.toDouble()) }
-                        TunerState.Listening(gate.process(note), level)
-                    }
+                    tunerStateFlow.value =
+                        if (onsetDetector.isOnset(rms)) {
+                            // Skip pitch detection on the attack transient but keep the level live.
+                            val previousNote = (tunerStateFlow.value as? TunerState.Listening)?.note
+                            TunerState.Listening(previousNote, level)
+                        } else {
+                            val frequency = PitchDetector.detect(buffer, SAMPLE_RATE)
+                            val note =
+                                smoothing.process(frequency)?.let {
+                                    DetectedNote.fromFrequency(it, referencePitchFlow.value.toDouble())
+                                }
+                            TunerState.Listening(gate.process(note), level)
+                        }
                 }
             }
         } finally {
@@ -178,20 +189,23 @@ class TunerViewModel @Inject constructor(
 
     @RequiresPermission(RECORD_AUDIO)
     private fun createAudioRecord(): AudioRecord? {
-        val minBufferBytes = AudioRecord.getMinBufferSize(
-            SAMPLE_RATE,
-            AudioFormat.CHANNEL_IN_MONO,
-            AudioFormat.ENCODING_PCM_FLOAT
-        )
+        val minBufferBytes =
+            AudioRecord.getMinBufferSize(
+                SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_FLOAT,
+            )
         val bufferBytes = maxOf(minBufferBytes, ANALYSIS_SIZE * Float.SIZE_BYTES * 2)
-        val record = AudioRecord(
-            AudioSource.MIC,
-            SAMPLE_RATE,
-            AudioFormat.CHANNEL_IN_MONO,
-            AudioFormat.ENCODING_PCM_FLOAT,
-            bufferBytes
-        )
-        return if (record.state == AudioRecord.STATE_INITIALIZED) record else {
+        val record =
+            AudioRecord(
+                AudioSource.MIC,
+                SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_FLOAT,
+                bufferBytes,
+            )
+        return if (record.state == AudioRecord.STATE_INITIALIZED) record
+        else {
             record.release()
             null
         }
@@ -201,28 +215,33 @@ class TunerViewModel @Inject constructor(
 class ComposeTunerViewModel(
     val tunerState: TunerState = TunerState.Listening(null),
     referencePitch: Int = DEFAULT_REFERENCE_PITCH,
-    solfegeNotation: Boolean = false
+    solfegeNotation: Boolean = false,
 ) : ITunerViewModel {
     private val referencePitchFlow = MutableStateFlow(referencePitch)
     private val solfegeNotationFlow = MutableStateFlow(solfegeNotation)
+
     override fun getTunerStateFlow() = MutableStateFlow(tunerState)
+
     override fun getReferencePitchFlow(): StateFlow<Int> = referencePitchFlow
+
     override fun setReferencePitch(referencePitch: Int) {
         referencePitchFlow.value = referencePitch
     }
 
     override fun getSolfegeNotationFlow(): StateFlow<Boolean> = solfegeNotationFlow
+
     override fun setSolfegeNotation(solfegeNotation: Boolean) {
         solfegeNotationFlow.value = solfegeNotation
     }
 
     override fun startListening() = Unit
+
     override fun stopListening() = Unit
 }
 
 /**
- * Detects the sudden rise in signal energy caused by a fresh pluck, so its noisy
- * attack transient can be excluded from pitch detection.
+ * Detects the sudden rise in signal energy caused by a fresh pluck, so its noisy attack transient can be excluded from
+ * pitch detection.
  */
 internal class OnsetDetector(private val energyRatio: Float, private val minRms: Float) {
 
@@ -246,8 +265,8 @@ internal fun rootMeanSquare(buffer: FloatArray): Float {
 }
 
 /**
- * Maps an RMS amplitude to a 0..1 loudness level on a logarithmic (dBFS) scale, so the UI can show
- * that the microphone is live even for sounds too quiet or noisy to yield a note.
+ * Maps an RMS amplitude to a 0..1 loudness level on a logarithmic (dBFS) scale, so the UI can show that the microphone
+ * is live even for sounds too quiet or noisy to yield a note.
  */
 internal fun inputLevel(rms: Float): Float {
     if (rms <= 0f) return 0f
@@ -260,11 +279,12 @@ internal class FrequencySmoothing(private val alpha: Float) {
     private var smoothed: Float? = null
 
     fun process(frequency: Float?): Float? {
-        smoothed = if (frequency != null) {
-            smoothed?.let { alpha * frequency + (1 - alpha) * it } ?: frequency
-        } else {
-            null
-        }
+        smoothed =
+            if (frequency != null) {
+                smoothed?.let { alpha * frequency + (1 - alpha) * it } ?: frequency
+            } else {
+                null
+            }
         return smoothed
     }
 }

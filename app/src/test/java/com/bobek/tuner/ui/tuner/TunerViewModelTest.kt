@@ -22,6 +22,9 @@ import com.bobek.tuner.data.AppNightMode
 import com.bobek.tuner.domain.DEFAULT_REFERENCE_PITCH
 import com.bobek.tuner.domain.DetectedNote
 import com.bobek.tuner.settings.SettingsRepository
+import kotlin.math.pow
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -39,9 +42,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import kotlin.math.pow
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 private val DEBOUNCE = 1.seconds
 
@@ -62,7 +62,7 @@ class TunerViewModelTest {
     }
 
     private fun createViewModel(
-        settingsRepository: SettingsRepository = FakeSettingsRepository()
+        settingsRepository: SettingsRepository = FakeSettingsRepository(),
     ): TunerViewModel = TunerViewModel(settingsRepository)
 
     @Test
@@ -79,11 +79,12 @@ class TunerViewModelTest {
     }
 
     @Test
-    fun initialReferencePitchLoadsFromSettings() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository(referencePitch = 442)
-        val viewModel = createViewModel(settings)
-        assertEquals(442, viewModel.getReferencePitchFlow().value)
-    }
+    fun initialReferencePitchLoadsFromSettings() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository(referencePitch = 442)
+            val viewModel = createViewModel(settings)
+            assertEquals(442, viewModel.getReferencePitchFlow().value)
+        }
 
     @Test
     fun setReferencePitchUpdatesFlow() {
@@ -93,32 +94,35 @@ class TunerViewModelTest {
     }
 
     @Test
-    fun referencePitchPersistedToSettingsAfterDebounce() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository()
-        val viewModel = createViewModel(settings)
+    fun referencePitchPersistedToSettingsAfterDebounce() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository()
+            val viewModel = createViewModel(settings)
 
-        viewModel.setReferencePitch(442)
-        advanceTimeBy(DEBOUNCE + 1.milliseconds)
+            viewModel.setReferencePitch(442)
+            advanceTimeBy(DEBOUNCE + 1.milliseconds)
 
-        assertEquals(442, settings.writtenReferencePitch)
-    }
-
-    @Test
-    fun initialReferencePitchNotPersistedToSettings() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository()
-        createViewModel(settings)
-
-        advanceTimeBy(DEBOUNCE + 1.milliseconds)
-
-        assertFalse(settings.referencePitchWritten)
-    }
+            assertEquals(442, settings.writtenReferencePitch)
+        }
 
     @Test
-    fun initialSolfegeNotationLoadsFromSettings() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository(solfegeNotation = true)
-        val viewModel = createViewModel(settings)
-        assertTrue(viewModel.getSolfegeNotationFlow().value)
-    }
+    fun initialReferencePitchNotPersistedToSettings() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository()
+            createViewModel(settings)
+
+            advanceTimeBy(DEBOUNCE + 1.milliseconds)
+
+            assertFalse(settings.referencePitchWritten)
+        }
+
+    @Test
+    fun initialSolfegeNotationLoadsFromSettings() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository(solfegeNotation = true)
+            val viewModel = createViewModel(settings)
+            assertTrue(viewModel.getSolfegeNotationFlow().value)
+        }
 
     @Test
     fun setSolfegeNotationUpdatesFlow() {
@@ -128,30 +132,32 @@ class TunerViewModelTest {
     }
 
     @Test
-    fun solfegeNotationPersistedToSettingsAfterDebounce() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository()
-        val viewModel = createViewModel(settings)
+    fun solfegeNotationPersistedToSettingsAfterDebounce() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository()
+            val viewModel = createViewModel(settings)
 
-        viewModel.setSolfegeNotation(true)
-        advanceTimeBy(DEBOUNCE + 1.milliseconds)
+            viewModel.setSolfegeNotation(true)
+            advanceTimeBy(DEBOUNCE + 1.milliseconds)
 
-        assertEquals(true, settings.writtenSolfegeNotation)
-    }
+            assertEquals(true, settings.writtenSolfegeNotation)
+        }
 
     @Test
-    fun initialSolfegeNotationNotPersistedToSettings() = runTest(testDispatcher) {
-        val settings = FakeSettingsRepository()
-        createViewModel(settings)
+    fun initialSolfegeNotationNotPersistedToSettings() =
+        runTest(testDispatcher) {
+            val settings = FakeSettingsRepository()
+            createViewModel(settings)
 
-        advanceTimeBy(DEBOUNCE + 1.milliseconds)
+            advanceTimeBy(DEBOUNCE + 1.milliseconds)
 
-        assertFalse(settings.solfegeNotationWritten)
-    }
+            assertFalse(settings.solfegeNotationWritten)
+        }
 }
 
 private class FakeSettingsRepository(
     referencePitch: Int = DEFAULT_REFERENCE_PITCH,
-    solfegeNotation: Boolean = false
+    solfegeNotation: Boolean = false,
 ) : SettingsRepository {
 
     private val referencePitchFlow = MutableStateFlow(referencePitch)
@@ -159,23 +165,29 @@ private class FakeSettingsRepository(
 
     var referencePitchWritten = false
         private set
+
     var writtenReferencePitch: Int? = null
         private set
+
     var solfegeNotationWritten = false
         private set
+
     var writtenSolfegeNotation: Boolean? = null
         private set
 
     override fun getNightMode() = MutableStateFlow(AppNightMode.FOLLOW_SYSTEM)
+
     override suspend fun setNightMode(nightMode: AppNightMode) = Unit
 
     override fun getReferencePitch(): Flow<Int> = referencePitchFlow
+
     override suspend fun setReferencePitch(referencePitch: Int) {
         referencePitchWritten = true
         writtenReferencePitch = referencePitch
     }
 
     override fun getSolfegeNotation(): Flow<Boolean> = solfegeNotationFlow
+
     override suspend fun setSolfegeNotation(solfegeNotation: Boolean) {
         solfegeNotationWritten = true
         writtenSolfegeNotation = solfegeNotation
@@ -185,6 +197,7 @@ private class FakeSettingsRepository(
 class OnsetDetectorTest {
 
     private fun silence(size: Int = 8) = FloatArray(size)
+
     private fun tone(amplitude: Float, size: Int = 8) = FloatArray(size) { amplitude }
 
     @Test

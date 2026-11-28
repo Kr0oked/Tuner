@@ -42,12 +42,9 @@ import tools.fastlane.screengrab.locale.LocaleTestRule
 @RunWith(AndroidJUnit4::class)
 class ScreengrabTest {
 
-    @get:Rule
-    val composeTestRule = createComposeRule()
+    @get:Rule val composeTestRule = createComposeRule()
 
-    @Rule
-    @JvmField
-    val localeTestRule = LocaleTestRule()
+    @Rule @JvmField val localeTestRule = LocaleTestRule()
 
     @Test
     fun grabScreenshot() {
@@ -58,11 +55,12 @@ class ScreengrabTest {
         composeTestRule.setContent {
             MainContent(
                 appViewModel = appViewModel,
-                tunerViewModel = ComposeTunerViewModel(
-                    TunerState.Listening(
-                        DetectedNote(name = "A", octave = 4, frequency = 440.0f, cents = 0)
-                    )
-                )
+                tunerViewModel =
+                    ComposeTunerViewModel(
+                        TunerState.Listening(
+                            DetectedNote(name = "A", octave = 4, frequency = 440.0f, cents = 0),
+                        ),
+                    ),
             )
         }
         composeTestRule.waitForIdle()
@@ -90,14 +88,12 @@ class ScreengrabTest {
         }
 
         /**
-         * The mobile network icon doesn't reliably respect the app's light/dark status bar
-         * appearance on all system images, sometimes rendering white regardless of theme.
-         * Hiding it avoids that inconsistency instead of chasing it.
+         * The mobile network icon doesn't reliably respect the app's light/dark status bar appearance on all system
+         * images, sometimes rendering white regardless of theme. Hiding it avoids that inconsistency instead of chasing
+         * it.
          */
         private fun enableCleanStatusBar() {
-            CleanStatusBar()
-                .setMobileNetworkVisibility(IconVisibility.HIDE)
-                .enable()
+            CleanStatusBar().setMobileNetworkVisibility(IconVisibility.HIDE).enable()
         }
     }
 }

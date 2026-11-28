@@ -25,15 +25,21 @@ import kotlin.math.roundToInt
 private val NOTE_NAMES = arrayOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 private const val A4_MIDI = 69
 
-private val SOLFEGE_NAMES = mapOf(
-    "C" to "Do", "C#" to "Do♯",
-    "D" to "Ré", "D#" to "Ré♯",
-    "E" to "Mi",
-    "F" to "Fa", "F#" to "Fa♯",
-    "G" to "Sol", "G#" to "Sol♯",
-    "A" to "La", "A#" to "La♯",
-    "B" to "Si"
-)
+private val SOLFEGE_NAMES =
+    mapOf(
+        "C" to "Do",
+        "C#" to "Do♯",
+        "D" to "Ré",
+        "D#" to "Ré♯",
+        "E" to "Mi",
+        "F" to "Fa",
+        "F#" to "Fa♯",
+        "G" to "Sol",
+        "G#" to "Sol♯",
+        "A" to "La",
+        "A#" to "La♯",
+        "B" to "Si",
+    )
 
 const val DEFAULT_REFERENCE_PITCH = 440
 const val MIN_REFERENCE_PITCH = 410
@@ -43,10 +49,9 @@ data class DetectedNote(
     val name: String,
     val octave: Int,
     val frequency: Float,
-    val cents: Int
+    val cents: Int,
 ) {
-    fun isSameNote(other: DetectedNote?): Boolean =
-        other != null && name == other.name && octave == other.octave
+    fun isSameNote(other: DetectedNote?): Boolean = other != null && name == other.name && octave == other.octave
 
     companion object {
         fun fromFrequency(frequency: Float, referencePitch: Double = DEFAULT_REFERENCE_PITCH.toDouble()): DetectedNote {
@@ -60,12 +65,11 @@ data class DetectedNote(
                 name = NOTE_NAMES[noteIndex],
                 octave = octave,
                 frequency = frequency,
-                cents = cents
+                cents = cents,
             )
         }
     }
 }
 
 fun DetectedNote.displayName(solfegeNotation: Boolean): String =
-    if (solfegeNotation) SOLFEGE_NAMES[name] ?: name
-    else name
+    if (solfegeNotation) SOLFEGE_NAMES[name] ?: name else name

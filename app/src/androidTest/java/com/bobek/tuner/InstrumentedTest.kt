@@ -44,11 +44,9 @@ import org.junit.runner.RunWith
 class InstrumentedTest {
 
     // Granted before the activity launches, so every run starts in the same state regardless of earlier grants
-    @get:Rule(order = 0)
-    val grantPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(RECORD_AUDIO)
+    @get:Rule(order = 0) val grantPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(RECORD_AUDIO)
 
-    @get:Rule(order = 1)
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Before
     fun setup() {
@@ -139,8 +137,7 @@ class InstrumentedTest {
     private fun onTopBarTitle(@StringRes titleResId: Int = R.string.tuner): SemanticsNodeInteraction =
         onTopBarTitle(getString(titleResId))
 
-    private fun onTopBarTitle(title: String): SemanticsNodeInteraction =
-        composeTestRule.onNodeWithText(title)
+    private fun onTopBarTitle(title: String): SemanticsNodeInteraction = composeTestRule.onNodeWithText(title)
 
     private fun onSettingsButton(): SemanticsNodeInteraction =
         composeTestRule.onNodeWithContentDescription(getString(R.string.settings))
@@ -164,8 +161,7 @@ class InstrumentedTest {
         composeTestRule.onNodeWithText(getString(labelResId))
 
     @Suppress("SameParameterValue")
-    private fun onListItem(text: String): SemanticsNodeInteraction =
-        composeTestRule.onNodeWithText(text)
+    private fun onListItem(text: String): SemanticsNodeInteraction = composeTestRule.onNodeWithText(text)
 
     @Suppress("SameParameterValue")
     private fun scrollToListItem(text: String) {

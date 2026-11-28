@@ -50,8 +50,8 @@ import com.bobek.tuner.R
 import com.bobek.tuner.domain.DEFAULT_REFERENCE_PITCH
 import com.bobek.tuner.domain.MAX_REFERENCE_PITCH
 import com.bobek.tuner.domain.MIN_REFERENCE_PITCH
-import kotlinx.coroutines.flow.drop
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.drop
 
 private const val REFERENCE_PITCH_STEPS = MAX_REFERENCE_PITCH - MIN_REFERENCE_PITCH - 1
 
@@ -65,7 +65,7 @@ private val SLIDER_THUMB_SIZE = DpSize(width = 4.dp, height = 52.dp)
 @OptIn(ExperimentalMaterial3Api::class)
 fun ReferencePitchDialog(
     viewModel: ITunerViewModel = ComposeTunerViewModel(),
-    onDismiss: () -> Unit = {}
+    onDismiss: () -> Unit = {},
 ) {
     val referencePitch by viewModel.getReferencePitchFlow().collectAsState()
     val interactionSource = remember { MutableInteractionSource() }
@@ -73,7 +73,7 @@ fun ReferencePitchDialog(
         SliderState(
             value = referencePitch.toFloat(),
             steps = REFERENCE_PITCH_STEPS,
-            trackRange = MIN_REFERENCE_PITCH.toFloat()..MAX_REFERENCE_PITCH.toFloat()
+            trackRange = MIN_REFERENCE_PITCH.toFloat()..MAX_REFERENCE_PITCH.toFloat(),
         )
     }
 
@@ -82,9 +82,7 @@ fun ReferencePitchDialog(
     }
 
     LaunchedEffect(sliderState) {
-        snapshotFlow { sliderState.value }
-            .drop(1)
-            .collect { viewModel.setReferencePitch(it.roundToInt()) }
+        snapshotFlow { sliderState.value }.drop(1).collect { viewModel.setReferencePitch(it.roundToInt()) }
     }
 
     AlertDialog(
@@ -101,12 +99,12 @@ fun ReferencePitchDialog(
                             label = {
                                 PlainTooltip { Text(state.value.roundToInt().toString()) }
                             },
-                            interactionSource = interactionSource
+                            interactionSource = interactionSource,
                         ) {
                             SliderDefaults.Thumb(
                                 interactionSource = interactionSource,
                                 isVertical = false,
-                                thumbSize = SLIDER_THUMB_SIZE
+                                thumbSize = SLIDER_THUMB_SIZE,
                             )
                         }
                     },
@@ -114,27 +112,23 @@ fun ReferencePitchDialog(
                         SliderDefaults.Track(
                             sliderState = state,
                             trackCornerSize = SLIDER_TRACK_CORNER_SIZE,
-                            modifier = Modifier.height(SLIDER_TRACK_HEIGHT)
+                            modifier = Modifier.height(SLIDER_TRACK_HEIGHT),
                         )
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 32.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
                 )
                 Text(
                     text = stringResource(R.string.reference_pitch_value, referencePitch),
                     style = MaterialTheme.typography.titleLargeEmphasized,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    textAlign = TextAlign.Center
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    textAlign = TextAlign.Center,
                 )
             }
         },
         dismissButton = {
             TextButton(
                 onClick = { viewModel.setReferencePitch(DEFAULT_REFERENCE_PITCH) },
-                shapes = ButtonDefaults.shapes()
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(R.string.reset_to_default))
             }
@@ -142,10 +136,10 @@ fun ReferencePitchDialog(
         confirmButton = {
             TextButton(
                 onClick = onDismiss,
-                shapes = ButtonDefaults.shapes()
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(android.R.string.ok))
             }
-        }
+        },
     )
 }

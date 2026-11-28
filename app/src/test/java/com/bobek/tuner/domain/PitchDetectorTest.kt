@@ -18,11 +18,11 @@
 
 package com.bobek.tuner.domain
 
+import kotlin.math.PI
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import kotlin.math.PI
-import kotlin.math.sin
 
 private const val SAMPLE_RATE = 44100
 private const val BUFFER_SIZE = 4096

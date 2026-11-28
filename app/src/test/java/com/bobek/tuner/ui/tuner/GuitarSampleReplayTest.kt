@@ -22,19 +22,19 @@ import com.bobek.tuner.domain.DetectedNote
 import com.bobek.tuner.domain.PitchDetector
 import com.bobek.tuner.testutil.WavAudio
 import com.bobek.tuner.testutil.WavReader
-import org.junit.Assert.fail
-import org.junit.Test
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.sqrt
+import org.junit.Assert.fail
+import org.junit.Test
 
 // Thresholds calibrated with headroom above the observed worst case across all fixtures (5 cents / 1.84 stddev).
 private const val MAX_SETTLED_DEVIATION_CENTS = 8
 private const val MAX_SETTLED_JITTER_STD_DEV = 3.0
 
 /**
- * Fixture cents in filenames are the actually-measured tuner offset, not a nominal
- * target - a reference tuner can't be dialed exactly.
+ * Fixture cents in filenames are the actually-measured tuner offset, not a nominal target - a reference tuner can't be
+ * dialed exactly.
  */
 class GuitarSampleReplayTest {
 
@@ -52,9 +52,10 @@ class GuitarSampleReplayTest {
             val audio = WavReader.read(file.readBytes())
             val frameStates = replay(audio)
 
-            val confirmedCentsInTargetRegion = frameStates
-                .filter { it != null && it.name == target.noteName && it.octave == target.octave }
-                .map { it!!.cents }
+            val confirmedCentsInTargetRegion =
+                frameStates
+                    .filter { it != null && it.name == target.noteName && it.octave == target.octave }
+                    .map { it!!.cents }
 
             if (confirmedCentsInTargetRegion.isEmpty()) {
                 failures += "${file.name}: never confirmed target note ${target.noteName}${target.octave}"
@@ -67,11 +68,13 @@ class GuitarSampleReplayTest {
             val jitter = standardDeviation(settled)
 
             if (maxDeviation > MAX_SETTLED_DEVIATION_CENTS) {
-                failures += "${file.name}: settled cents deviate up to $maxDeviation from target " +
+                failures +=
+                    "${file.name}: settled cents deviate up to $maxDeviation from target " +
                         "${target.cents} (limit $MAX_SETTLED_DEVIATION_CENTS), settled=$settled"
             }
             if (jitter > MAX_SETTLED_JITTER_STD_DEV) {
-                failures += "${file.name}: settled jitter stddev $jitter exceeds limit " +
+                failures +=
+                    "${file.name}: settled jitter stddev $jitter exceeds limit " +
                         "$MAX_SETTLED_JITTER_STD_DEV, settled=$settled"
             }
         }
@@ -119,15 +122,15 @@ class GuitarSampleReplayTest {
     private fun fixtureFiles(): List<File> {
         val directoryUrl = javaClass.classLoader?.getResource("guitar_samples") ?: return emptyList()
         val directory = File(directoryUrl.toURI())
-        return directory.listFiles { file -> file.extension.equals("wav", ignoreCase = true) }
-            ?.sortedBy { it.name }
+        return directory.listFiles { file -> file.extension.equals("wav", ignoreCase = true) }?.sortedBy { it.name }
             ?: emptyList()
     }
 
     private fun parseTarget(file: File): FixtureTarget {
-        val match = requireNotNull(FILENAME_PATTERN.matchEntire(file.name)) {
-            "Fixture filename doesn't match <note><octave>_<signed-cents>cents.wav convention: ${file.name}"
-        }
+        val match =
+            requireNotNull(FILENAME_PATTERN.matchEntire(file.name)) {
+                "Fixture filename doesn't match <note><octave>_<signed-cents>cents.wav convention: ${file.name}"
+            }
         val (name, octave, cents) = match.destructured
         return FixtureTarget(name.uppercase(), octave.toInt(), cents.toInt())
     }

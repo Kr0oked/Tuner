@@ -32,8 +32,10 @@ import kotlinx.coroutines.flow.map
 
 private const val TAG = "DataStoreSettingsRepository"
 
-class DataStoreSettingsRepository @Inject constructor(
-    private val preferencesDataStore: DataStore<Preferences>
+class DataStoreSettingsRepository
+@Inject
+constructor(
+    private val preferencesDataStore: DataStore<Preferences>,
 ) : SettingsRepository {
 
     companion object {
@@ -42,25 +44,25 @@ class DataStoreSettingsRepository @Inject constructor(
         val SOLFEGE_NOTATION_KEY = booleanPreferencesKey(PreferenceConstants.SOLFEGE_NOTATION)
     }
 
-    override fun getNightMode() = preferencesDataStore.data
-        .map { it[NIGHT_MODE_KEY] ?: AppNightMode.FOLLOW_SYSTEM.preferenceValue }
-        .map { AppNightMode.forPreferenceValue(it) }
+    override fun getNightMode() =
+        preferencesDataStore.data
+            .map { it[NIGHT_MODE_KEY] ?: AppNightMode.FOLLOW_SYSTEM.preferenceValue }
+            .map { AppNightMode.forPreferenceValue(it) }
 
     override suspend fun setNightMode(nightMode: AppNightMode) {
         preferencesDataStore.edit { it[NIGHT_MODE_KEY] = nightMode.preferenceValue }
         Log.d(TAG, "Persisted nightMode: ${nightMode.preferenceValue}")
     }
 
-    override fun getReferencePitch() = preferencesDataStore.data
-        .map { it[REFERENCE_PITCH_KEY] ?: DEFAULT_REFERENCE_PITCH }
+    override fun getReferencePitch() =
+        preferencesDataStore.data.map { it[REFERENCE_PITCH_KEY] ?: DEFAULT_REFERENCE_PITCH }
 
     override suspend fun setReferencePitch(referencePitch: Int) {
         preferencesDataStore.edit { it[REFERENCE_PITCH_KEY] = referencePitch }
         Log.d(TAG, "Persisted referencePitch: $referencePitch")
     }
 
-    override fun getSolfegeNotation() = preferencesDataStore.data
-        .map { it[SOLFEGE_NOTATION_KEY] ?: false }
+    override fun getSolfegeNotation() = preferencesDataStore.data.map { it[SOLFEGE_NOTATION_KEY] ?: false }
 
     override suspend fun setSolfegeNotation(solfegeNotation: Boolean) {
         preferencesDataStore.edit { it[SOLFEGE_NOTATION_KEY] = solfegeNotation }

@@ -126,15 +126,21 @@ class DetectedNoteTest {
 
     @Test
     fun displayNameReturnsSolfegeSyllableWhenSolfegeNotationEnabled() {
-        val expected = mapOf(
-            "C" to "Do", "C#" to "Do♯",
-            "D" to "Ré", "D#" to "Ré♯",
-            "E" to "Mi",
-            "F" to "Fa", "F#" to "Fa♯",
-            "G" to "Sol", "G#" to "Sol♯",
-            "A" to "La", "A#" to "La♯",
-            "B" to "Si"
-        )
+        val expected =
+            mapOf(
+                "C" to "Do",
+                "C#" to "Do♯",
+                "D" to "Ré",
+                "D#" to "Ré♯",
+                "E" to "Mi",
+                "F" to "Fa",
+                "F#" to "Fa♯",
+                "G" to "Sol",
+                "G#" to "Sol♯",
+                "A" to "La",
+                "A#" to "La♯",
+                "B" to "Si",
+            )
         for ((letterName, solfegeName) in expected) {
             val note = DetectedNote(name = letterName, octave = 4, frequency = 0f, cents = 0)
             assertEquals(solfegeName, note.displayName(solfegeNotation = true))

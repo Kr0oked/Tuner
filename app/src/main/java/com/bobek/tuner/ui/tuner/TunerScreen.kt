@@ -92,7 +92,7 @@ import kotlin.math.abs
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 fun TunerScreen(
     @PreviewParameter(TunerScreenViewModelProvider::class) viewModel: ITunerViewModel,
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val state by viewModel.getTunerStateFlow().collectAsState()
@@ -102,11 +102,12 @@ fun TunerScreen(
 
     var showReferencePitchDialog by rememberSaveable { mutableStateOf(false) }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) viewModel.startListening()
-    }
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            if (granted) viewModel.startListening()
+        }
 
     DisposableEffect(Unit) {
         if (ContextCompat.checkSelfPermission(context, RECORD_AUDIO) == PERMISSION_GRANTED) {
@@ -123,65 +124,54 @@ fun TunerScreen(
                     TooltipBox(
                         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
                         tooltip = { PlainTooltip { Text(settingsLabel) } },
-                        state = rememberTooltipState()
+                        state = rememberTooltipState(),
                     ) {
                         IconButton(
                             onClick = onSettingsClick,
-                            shapes = IconButtonDefaults.shapes()
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_settings),
-                                contentDescription = settingsLabel
+                                contentDescription = settingsLabel,
                             )
                         }
                     }
-                }
+                },
             )
         },
         content = { padding ->
-
             val cents: Int? = (state as? TunerState.Listening)?.note?.cents
 
             Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize()
+                modifier = Modifier.padding(padding).fillMaxSize(),
             ) {
                 ReferencePitchButton(
                     referencePitch = referencePitch,
                     onClick = { showReferencePitchDialog = true },
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 8.dp)
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
                 )
 
                 BoxWithConstraints(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                 ) {
                     val isLandscape = maxWidth > maxHeight
 
                     if (isLandscape) {
                         Row(modifier = Modifier.fillMaxSize()) {
                             Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                                contentAlignment = Alignment.Center
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                contentAlignment = Alignment.Center,
                             ) {
                                 NoteContent(
                                     state = state,
                                     onGrantPermission = { permissionLauncher.launch(RECORD_AUDIO) },
                                     solfegeNotation = solfegeNotation,
-                                    compact = true
+                                    compact = true,
                                 )
                             }
                             Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                                verticalArrangement = Arrangement.Center
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                verticalArrangement = Arrangement.Center,
                             ) {
                                 MeterContent(cents)
                             }
@@ -189,16 +179,14 @@ fun TunerScreen(
                     } else {
                         Column(modifier = Modifier.fillMaxSize()) {
                             Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth(),
-                                contentAlignment = Alignment.Center
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                contentAlignment = Alignment.Center,
                             ) {
                                 NoteContent(
                                     state = state,
                                     onGrantPermission = { permissionLauncher.launch(RECORD_AUDIO) },
                                     solfegeNotation = solfegeNotation,
-                                    compact = false
+                                    compact = false,
                                 )
                             }
                             MeterContent(cents)
@@ -206,13 +194,13 @@ fun TunerScreen(
                     }
                 }
             }
-        }
+        },
     )
 
     if (showReferencePitchDialog) {
         ReferencePitchDialog(
             viewModel = viewModel,
-            onDismiss = { showReferencePitchDialog = false }
+            onDismiss = { showReferencePitchDialog = false },
         )
     }
 }
@@ -221,12 +209,12 @@ fun TunerScreen(
 private fun ReferencePitchButton(
     referencePitch: Int,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier,
-        shapes = ButtonDefaults.shapes()
+        shapes = ButtonDefaults.shapes(),
     ) {
         Text(stringResource(R.string.reference_pitch_display, referencePitch))
     }
@@ -237,16 +225,17 @@ private fun NoteContent(
     state: TunerState,
     onGrantPermission: () -> Unit,
     solfegeNotation: Boolean,
-    compact: Boolean
+    compact: Boolean,
 ) {
     when (state) {
         is TunerState.Idle -> IdleContent(onGrantPermission = onGrantPermission, compact = compact)
-        is TunerState.Listening -> ListeningContent(
-            note = state.note,
-            inputLevel = state.inputLevel,
-            solfegeNotation = solfegeNotation,
-            compact = compact
-        )
+        is TunerState.Listening ->
+            ListeningContent(
+                note = state.note,
+                inputLevel = state.inputLevel,
+                solfegeNotation = solfegeNotation,
+                compact = compact,
+            )
     }
 }
 
@@ -255,16 +244,11 @@ private fun MeterContent(cents: Int?, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         CentsBarMeter(
             cents = cents,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(120.dp)
-                .padding(horizontal = 8.dp)
+            modifier = Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 8.dp),
         )
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text("−50¢", style = MaterialTheme.typography.labelSmall)
             Text("0¢", style = MaterialTheme.typography.labelSmallEmphasized)
@@ -277,22 +261,22 @@ private fun MeterContent(cents: Int?, modifier: Modifier = Modifier) {
 private fun IdleContent(
     onGrantPermission: () -> Unit,
     modifier: Modifier = Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
 ) {
     Column(
         modifier = modifier.padding(if (compact) 12.dp else 24.dp),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = stringResource(R.string.tuner_permission_rationale),
             style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = if (compact) 12.dp else 24.dp)
+            modifier = Modifier.padding(bottom = if (compact) 12.dp else 24.dp),
         )
         Button(
             onClick = onGrantPermission,
-            shapes = ButtonDefaults.shapes()
+            shapes = ButtonDefaults.shapes(),
         ) {
             Text(stringResource(R.string.tuner_grant_permission))
         }
@@ -306,15 +290,14 @@ private fun ListeningContent(
     inputLevel: Float,
     solfegeNotation: Boolean,
     modifier: Modifier = Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
 ) {
     Column(
         modifier = modifier.padding(if (compact) 8.dp else 24.dp),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val noteColor = note?.let { centsColor(it.cents) }
-            ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+        val noteColor = note?.let { centsColor(it.cents) } ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
         val noteFontSize = if (compact) 56.sp else 96.sp
 
         if (note != null) {
@@ -322,7 +305,7 @@ private fun ListeningContent(
                 text = "${note.displayName(solfegeNotation)}${note.octave}",
                 fontSize = noteFontSize,
                 fontWeight = FontWeight.Bold,
-                color = noteColor
+                color = noteColor,
             )
         } else {
             Box(contentAlignment = Alignment.Center) {
@@ -331,13 +314,11 @@ private fun ListeningContent(
                     text = "A4",
                     fontSize = noteFontSize,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .alpha(0f)
-                        .clearAndSetSemantics {}
+                    modifier = Modifier.alpha(0f).clearAndSetSemantics {},
                 )
                 InputLevelIndicator(
                     level = inputLevel,
-                    modifier = Modifier.size(if (compact) 40.dp else 72.dp)
+                    modifier = Modifier.size(if (compact) 40.dp else 72.dp),
                 )
             }
         }
@@ -347,20 +328,20 @@ private fun ListeningContent(
                 text = stringResource(R.string.tuner_listening),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 8.dp),
             )
         } else {
             Text(
                 text = "%.1f Hz".format(note.frequency),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
             )
             Text(
                 text = centsLabel(note.cents),
                 style = MaterialTheme.typography.bodyMediumEmphasized,
                 color = noteColor.copy(alpha = 0.8f),
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
@@ -369,35 +350,37 @@ private fun ListeningContent(
 private const val INPUT_LEVEL_HALO_GROWTH = 0.5f
 
 /**
- * A mic icon with a halo that grows with the microphone's loudness: still when it's quiet, moving
- * only in response to sound, so it reads as "ready and listening" rather than "loading".
+ * A mic icon with a halo that grows with the microphone's loudness: still when it's quiet, moving only in response to
+ * sound, so it reads as "ready and listening" rather than "loading".
  */
 @Composable
 private fun InputLevelIndicator(level: Float, modifier: Modifier = Modifier) {
-    val animatedLevel by animateFloatAsState(
-        targetValue = level,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
-        label = "inputLevel"
-    )
+    val animatedLevel by
+        animateFloatAsState(
+            targetValue = level,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+            label = "inputLevel",
+        )
     val haloColor = MaterialTheme.colorScheme.primary
     val containerColor = MaterialTheme.colorScheme.secondaryContainer
 
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.drawBehind {
-            val radius = size.minDimension / 2f
-            drawCircle(
-                color = haloColor.copy(alpha = 0.25f * animatedLevel),
-                radius = radius * (1f + INPUT_LEVEL_HALO_GROWTH * animatedLevel)
-            )
-            drawCircle(color = containerColor, radius = radius)
-        }
+        modifier =
+            modifier.drawBehind {
+                val radius = size.minDimension / 2f
+                drawCircle(
+                    color = haloColor.copy(alpha = 0.25f * animatedLevel),
+                    radius = radius * (1f + INPUT_LEVEL_HALO_GROWTH * animatedLevel),
+                )
+                drawCircle(color = containerColor, radius = radius)
+            },
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_mic),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.fillMaxSize(0.5f)
+            modifier = Modifier.fillMaxSize(0.5f),
         )
     }
 }
@@ -410,11 +393,12 @@ private const val DIM_ALPHA = 0.22f
 
 @Composable
 private fun CentsBarMeter(cents: Int?, modifier: Modifier = Modifier) {
-    val animatedCents by animateFloatAsState(
-        targetValue = cents?.toFloat() ?: 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
-        label = "cents"
-    )
+    val animatedCents by
+        animateFloatAsState(
+            targetValue = cents?.toFloat() ?: 0f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+            label = "cents",
+        )
     val hasNote = cents != null
 
     val inTuneColor = MaterialTheme.colorScheme.primary
@@ -427,10 +411,11 @@ private fun CentsBarMeter(cents: Int?, modifier: Modifier = Modifier) {
         val centerY = size.height / 2f
         val activePosition = (animatedCents + MAX_CENTS) / (2 * MAX_CENTS) * (TOTAL_BARS - 1)
 
-        val widthFractions = FloatArray(TOTAL_BARS) { i ->
-            val positionFraction = abs(i - centerIndex) / centerIndex.toFloat()
-            1f - (1f - MIN_WIDTH_FRACTION) * positionFraction
-        }
+        val widthFractions =
+            FloatArray(TOTAL_BARS) { i ->
+                val positionFraction = abs(i - centerIndex) / centerIndex.toFloat()
+                1f - (1f - MIN_WIDTH_FRACTION) * positionFraction
+            }
         val baseBarWidth = (size.width - gap * (TOTAL_BARS - 1)) / widthFractions.sum()
 
         var x = 0f
@@ -438,11 +423,12 @@ private fun CentsBarMeter(cents: Int?, modifier: Modifier = Modifier) {
             val positionFraction = abs(i - centerIndex) / centerIndex.toFloat()
             val barWidth = baseBarWidth * widthFractions[i]
             val barHeight = size.height * (1f - (1f - MIN_HEIGHT_FRACTION) * positionFraction)
-            val zoneColor = when {
-                positionFraction <= 0.25f -> inTuneColor
-                positionFraction <= 0.65f -> warnColor
-                else -> outOfTuneColor
-            }
+            val zoneColor =
+                when {
+                    positionFraction <= 0.25f -> inTuneColor
+                    positionFraction <= 0.65f -> warnColor
+                    else -> outOfTuneColor
+                }
             val litFraction = if (hasNote) (1f - abs(i - activePosition) / 1.2f).coerceIn(0f, 1f) else 0f
 
             drawGlowingBar(x, centerY, barWidth, barHeight, zoneColor, litFraction)
@@ -458,7 +444,7 @@ private fun DrawScope.drawGlowingBar(
     barWidth: Float,
     barHeight: Float,
     zoneColor: Color,
-    litFraction: Float
+    litFraction: Float,
 ) {
     val alpha = DIM_ALPHA + (1f - DIM_ALPHA) * litFraction
     val cornerRadius = CornerRadius(barWidth / 2.5f)
@@ -471,7 +457,7 @@ private fun DrawScope.drawGlowingBar(
             color = zoneColor.copy(alpha = litFraction * 0.35f),
             topLeft = Offset(x - (glowWidth - barWidth) / 2f, centerY - glowHeight / 2f),
             size = Size(glowWidth, glowHeight),
-            cornerRadius = cornerRadius
+            cornerRadius = cornerRadius,
         )
     }
 
@@ -479,52 +465,56 @@ private fun DrawScope.drawGlowingBar(
         color = zoneColor.copy(alpha = alpha),
         topLeft = Offset(x, centerY - barHeight / 2f),
         size = Size(barWidth, barHeight),
-        cornerRadius = cornerRadius
+        cornerRadius = cornerRadius,
     )
 }
 
 @Composable
-private fun centsColor(cents: Int): Color = when {
-    abs(cents) < 5 -> MaterialTheme.colorScheme.primary
-    abs(cents) < 20 -> MaterialTheme.colorScheme.tertiary
-    else -> MaterialTheme.colorScheme.error
-}
+private fun centsColor(cents: Int): Color =
+    when {
+        abs(cents) < 5 -> MaterialTheme.colorScheme.primary
+        abs(cents) < 20 -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.error
+    }
 
-private fun centsLabel(cents: Int): String = when {
-    cents > 0 -> "+${cents}¢"
-    cents < 0 -> "${cents}¢"
-    else -> "0¢"
-}
+private fun centsLabel(cents: Int): String =
+    when {
+        cents > 0 -> "+${cents}¢"
+        cents < 0 -> "${cents}¢"
+        else -> "0¢"
+    }
 
 private class TunerScreenViewModelProvider : PreviewParameterProvider<ITunerViewModel> {
-    override val values: Sequence<ITunerViewModel> = sequenceOf(
-        ComposeTunerViewModel(TunerState.Idle),
-        ComposeTunerViewModel(TunerState.Listening(null)),
-        ComposeTunerViewModel(TunerState.Listening(null, inputLevel = 0.7f)),
-        ComposeTunerViewModel(
-            TunerState.Listening(
-                DetectedNote(name = "A", octave = 4, frequency = 440.0f, cents = 0)
-            )
-        ),
-        ComposeTunerViewModel(
-            TunerState.Listening(
-                DetectedNote(name = "G#", octave = 4, frequency = 415.3f, cents = 15)
-            )
-        ),
-        ComposeTunerViewModel(
-            TunerState.Listening(
-                DetectedNote(name = "C", octave = 5, frequency = 523.3f, cents = -42)
-            )
-        ),
-    )
+    override val values: Sequence<ITunerViewModel> =
+        sequenceOf(
+            ComposeTunerViewModel(TunerState.Idle),
+            ComposeTunerViewModel(TunerState.Listening(null)),
+            ComposeTunerViewModel(TunerState.Listening(null, inputLevel = 0.7f)),
+            ComposeTunerViewModel(
+                TunerState.Listening(
+                    DetectedNote(name = "A", octave = 4, frequency = 440.0f, cents = 0),
+                ),
+            ),
+            ComposeTunerViewModel(
+                TunerState.Listening(
+                    DetectedNote(name = "G#", octave = 4, frequency = 415.3f, cents = 15),
+                ),
+            ),
+            ComposeTunerViewModel(
+                TunerState.Listening(
+                    DetectedNote(name = "C", octave = 5, frequency = 523.3f, cents = -42),
+                ),
+            ),
+        )
 
-    override fun getDisplayName(index: Int): String? = when (index) {
-        0 -> "Idle"
-        1 -> "Listening - No Note"
-        2 -> "Listening - Sound Without Note"
-        3 -> "Listening - In Tune"
-        4 -> "Listening - Slightly Sharp"
-        5 -> "Listening - Significantly Flat"
-        else -> null
-    }
+    override fun getDisplayName(index: Int): String? =
+        when (index) {
+            0 -> "Idle"
+            1 -> "Listening - No Note"
+            2 -> "Listening - Sound Without Note"
+            3 -> "Listening - In Tune"
+            4 -> "Listening - Slightly Sharp"
+            5 -> "Listening - Significantly Flat"
+            else -> null
+        }
 }

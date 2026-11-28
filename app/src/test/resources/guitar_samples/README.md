@@ -29,10 +29,13 @@ file per string:
 ### Splitting a take into per-string fixtures
 
 Find the silence gaps between plucks (read-only, writes nothing):
+
 ```
 ffmpeg -i take.m4a -af silencedetect=noise=-30dB:d=0.3 -f null - 2>&1 | grep silence_
 ```
+
 Then cut and convert each segment in one pass:
+
 ```
 ffmpeg -i take.m4a -ss <start> -to <end> -ac 1 -ar 44100 -c:a pcm_s16le \
   guitar_samples/<Note><Octave>_<cents>cents.wav

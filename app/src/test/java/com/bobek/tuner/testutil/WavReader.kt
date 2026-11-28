@@ -22,8 +22,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * Decoded PCM audio, normalized to -1.0..1.0 and downmixed to mono. Not a data class:
- * FloatArray equality is reference-based, which would make generated equals()/hashCode() misleading.
+ * Decoded PCM audio, normalized to -1.0..1.0 and downmixed to mono. Not a data class: FloatArray equality is
+ * reference-based, which would make generated equals()/hashCode() misleading.
  */
 class WavAudio(val sampleRate: Int, val samples: FloatArray)
 
@@ -92,10 +92,11 @@ object WavReader {
         }
     }
 
-    private fun readSample(buffer: ByteBuffer, audioFormat: Int, bitsPerSample: Int): Float = when (audioFormat) {
-        3 if bitsPerSample == 32 -> buffer.float
-        1 if bitsPerSample == 16 -> buffer.short / 32768f
-        1 if bitsPerSample == 8 -> ((buffer.get().toInt() and 0xFF) - 128) / 128f
-        else -> error("Unsupported WAV format: audioFormat=$audioFormat bitsPerSample=$bitsPerSample")
-    }
+    private fun readSample(buffer: ByteBuffer, audioFormat: Int, bitsPerSample: Int): Float =
+        when (audioFormat) {
+            3 if bitsPerSample == 32 -> buffer.float
+            1 if bitsPerSample == 16 -> buffer.short / 32768f
+            1 if bitsPerSample == 8 -> ((buffer.get().toInt() and 0xFF) - 128) / 128f
+            else -> error("Unsupported WAV format: audioFormat=$audioFormat bitsPerSample=$bitsPerSample")
+        }
 }
